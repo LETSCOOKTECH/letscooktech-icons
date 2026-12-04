@@ -1,4 +1,5 @@
 import { build } from 'esbuild';
+import { publishCatalog } from './catalog-site.mjs';
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 
 const styles = ['outlined', 'rounded', 'sharp'];
@@ -7,14 +8,17 @@ const lottieFiles = (await readdir('site/lottie')).filter(file => file.endsWith(
 const motion = motionFiles.map(file => file.slice(0, -4));
 const lottie = lottieFiles.map(file => file.slice(0, -5));
 const google = {};
+const codepoints = {};
 
 for (const style of styles) {
   const rows = (await readFile(`site/assets/material-${style}.codepoints`, 'utf8')).trim().split(/\r?\n/);
-  const names = rows.map(row => {
+  const entries = rows.map(row => {
     const match = /^([a-z0-9_]+) ([a-f0-9]+)$/.exec(row);
     if (!match) throw new Error(`Invalid Material Symbols row: ${row}`);
-    return match[1];
+    return [match[1], match[2]];
   });
+  const names = entries.map(([name]) => name);
+  codepoints[style] = new Map(entries);
   if (names.length < 3000 || new Set(names).size !== names.length) throw new Error(`Invalid ${style} catalog`);
   google[style] = names;
 }
@@ -57,4 +61,5 @@ export const icons = {${motion.map((name, index) => `${JSON.stringify(name)}: Ic
   legalComments: 'eof',
   define: { 'process.env.NODE_ENV': '"production"' },
 });
+await publishCatalog({ google, motion, lottie, codepoints });
 console.log(`Built ${Object.values(google).reduce((total, names) => total + names.length, 0)} Google variants, ${motion.length} React icons and ${lottie.length} Lottie icons.`);

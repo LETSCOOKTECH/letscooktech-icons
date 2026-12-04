@@ -10,7 +10,6 @@ let player;
 let react;
 let page = 0;
 let selected;
-let opener;
 
 async function fetchAsset(path, format) {
   const response = await fetch(path);
@@ -47,13 +46,15 @@ async function paint(target, icon, trigger) {
   let node;
   try {
     if (icon.source === 'google') {
-      target.classList.add(icon.style, 'symbol');
-      target.textContent = icon.name;
-      if (trigger === $('replay') && !motionPreference.matches) {
-        target.classList.remove('playing');
-        void target.offsetWidth;
-        target.classList.add('playing');
-      }
+      const image = new Image();
+      image.src = `/svg/${icon.style}/${icon.name}.svg#still`;
+      image.width = image.height = target.id === 'preview' ? 88 : 30;
+      image.alt = '';
+      image.decoding = 'async';
+      image.loading = target.id === 'preview' ? 'eager' : 'lazy';
+      image.className = 'vector';
+      target.append(image);
+      if (trigger === $('replay') && !motionPreference.matches) target.classList.add('playing');
       return;
     }
 
@@ -166,15 +167,16 @@ function replay() {
 
 function open(icon, button) {
   selected = icon;
-  opener = button;
+  button.focus({ preventScroll: true });
   $('icon-title').textContent = icon.name;
   $('icon-source').textContent = providers[icon.source] + (icon.source === 'google' ? ` · ${icon.style}` : '');
   $('feedback').textContent = '';
   const download = $('download');
-  download.href = icon.source === 'google' ? `./assets/material-${icon.style}.woff2`
+  download.href = icon.source === 'google' ? `/svg/${icon.style}/${icon.name}.svg`
     : icon.source === 'motion' ? `./motion-source/${icon.name}.tsx` : `./lottie/${icon.name}.json`;
   download.download = '';
-  download.textContent = icon.source === 'google' ? 'Download font' : icon.source === 'motion' ? 'Download TSX' : 'Download JSON';
+  download.textContent = icon.source === 'google' ? 'Download SVG' : icon.source === 'motion' ? 'Download TSX' : 'Download JSON';
+  $('icon-page').href = `/icons/${icon.source}/${icon.name}/`;
   dialog.showModal();
   replay();
 }
@@ -193,7 +195,6 @@ $('copy').addEventListener('click', async () => {
 });
 dialog.addEventListener('close', () => {
   clear($('preview'));
-  opener?.focus();
 });
 motionPreference.addEventListener('change', () => {
   render();
@@ -212,7 +213,16 @@ for (const [id, step] of [['previous', -1], ['next', 1]]) {
 
 try {
   catalog = await fetchAsset('./catalog.json', 'json');
+  const params = new URLSearchParams(location.search);
+  const requested = params.get('collection');
+  const style = params.get('style');
+  const name = params.get('icon');
+  if (Object.hasOwn(providers, requested)) $('collection').value = requested;
+  if (Object.hasOwn(catalog.google, style)) $('style').value = style;
+  if (name) $('search').value = name;
   render();
+  const match = [...grid.querySelectorAll('button')].find(button => button.textContent === name);
+  if (match) match.click();
 } catch {
   $('summary').textContent = 'The icon catalog could not load. Refresh to retry.';
 }
