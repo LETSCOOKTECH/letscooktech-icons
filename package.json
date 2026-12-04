@@ -1,0 +1,10 @@
+{
+  "name": "letscooktech-icons",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {"build": "node build.mjs", "preview": "python -m http.server 4173 --bind 127.0.0.1 --directory dist"},
+  "dependencies": {"motion": "15.0.0", "react": "19.3.1", "react-dom": "19.3.1"},
+  "devDependencies": {"esbuild": "0.28.2"},
+  "engines": {"node": ">=22"}
+}
