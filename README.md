@@ -1,8 +1,10 @@
-<p align="center">
-  <img src="site/assets/open-source-team.webp" width="740" alt="LetsCookTech Open Source Team">
-</p>
-
 # LetsCookTech Icons
+
+![LetsCookTech Open Source Team banner](docs/brand/team-banner.png)
+
+Browse and download animated SVG, React/Motion components, or Lottie JSON. Start with [the collections](#collections) or use the [catalog API](#catalog-api-for-apps-and-ai).
+
+[Meet the team (MP4)](docs/brand/team-intro.mp4) · [Explore the studio](https://github.com/letscooktech-studio)
 
 An open-source motion icon library by the **LetsCookTech Open Source Team**. Search and preview icons in the browser, download an asset for your project, or fetch the public catalogs from code and AI assistants.
 
@@ -119,7 +121,7 @@ Set `SITE_URL` in the production environment. It supplies absolute canonical URL
 
 ## Contribute
 
-Open an [issue](https://github.com/LETSCOOKTECH/letscooktech-icons/issues) for a broken preview, asset discrepancy, or accessibility problem. Include the affected collection, icon name, and steps to reproduce. For a pull request, run `npm run verify`, check keyboard and reduced-motion behavior for UI changes, and identify the source and license of any new assets.
+Open an [issue](https://github.com/letscooktech-studio/letscooktech-icons/issues) for a broken preview, asset discrepancy, or accessibility problem. Include the affected collection, icon name, and steps to reproduce. For a pull request, run `npm run verify`, check keyboard and reduced-motion behavior for UI changes, and identify the source and license of any new assets.
 
 To refresh source archives, use `python import-icons.py path/to/icons-main.zip path/to/react-useanimations-main.zip`. To regenerate Google outlines from the checked-in WOFF2 files, install `fonttools[woff]` in an isolated Python environment and run `python export-google.py`. Review the inventory and update the build's completeness checks alongside any upstream version change.
 
